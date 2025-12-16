@@ -1,0 +1,62 @@
+<section class="locations">
+  <div *ngIf="isLoading" class="locations__loading">
+    <app-skeleton-loader type="card" [count]="3"></app-skeleton-loader>
+  </div>
+
+  <div *ngIf="!isLoading && error" class="locations__state locations__state--error">
+    <p>{{ error }}</p>
+    <button type="button" class="locations__retry" (click)="retry()">Try again</button>
+  </div>
+
+  <ng-container *ngIf="!isLoading && !error">
+    <h2 class="locations__title">Our Locations</h2>
+
+    <div class="locations__controls">
+      <input
+        type="search"
+        class="locations__search"
+        placeholder="Search by name or address…"
+        [value]="searchTerm"
+        (input)="onSearch($any($event.target).value)"
+      />
+      <p class="locations__count" *ngIf="locations.length > 0">
+        Showing {{ filteredLocations.length }} of {{ locations.length }} locations
+      </p>
+    </div>
+
+    <div *ngIf="filteredLocations.length === 0" class="locations__state">
+      <p>No locations match your search.</p>
+    </div>
+
+    <div *ngIf="filteredLocations.length > 0" class="locations__grid">
+      <article *ngFor="let location of filteredLocations; trackBy: trackByLocationId" class="location-card">
+        <h3 class="location-card__name">{{ location.name }}</h3>
+        <div class="location-card__details">
+          <p class="location-card__address">
+            <span class="location-card__label">Address:</span>
+            {{ location.address }}
+          </p>
+          <p class="location-card__phone">
+            <span class="location-card__label">Phone:</span>
+            <a [href]="'tel:' + location.phone">{{ location.phone }}</a>
+          </p>
+          <p class="location-card__email">
+            <span class="location-card__label">Email:</span>
+            <a [href]="'mailto:' + location.email">{{ location.email }}</a>
+          </p>
+          <p class="location-card__actions">
+            <a
+              class="location-card__directions"
+              [href]="getDirectionsUrl(location)"
+              target="_blank"
+              rel="noopener"
+            >
+              Get directions
+            </a>
+          </p>
+        </div>
+      </article>
+    </div>
+  </ng-container>
+</section>
+

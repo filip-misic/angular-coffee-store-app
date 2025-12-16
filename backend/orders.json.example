@@ -1,0 +1,23 @@
+[
+  {
+    "id": "example_order_id",
+    "items": [
+      {
+        "id": 1,
+        "name": "Italian Espresso Blend",
+        "price": 3.5,
+        "quantity": 2
+      }
+    ],
+    "total": 7.0,
+    "customer": {
+      "name": "Example Customer",
+      "email": "customer@example.com",
+      "pickupTime": "14:30",
+      "notes": "Extra hot please"
+    },
+    "createdAt": "2025-01-01T12:00:00.000Z",
+    "status": "pending"
+  }
+]
+

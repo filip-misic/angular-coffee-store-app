@@ -1,0 +1,72 @@
+<section class="cart">
+  <header class="cart__header">
+    <div>
+      <p class="cart__eyebrow">Your order</p>
+      <h1>Café Cart</h1>
+    </div>
+    <button
+      *ngIf="hasItems()"
+      type="button"
+      class="cart__clear"
+      (click)="clear()"
+    >
+      Clear cart
+    </button>
+  </header>
+
+  <div *ngIf="!hasItems()" class="cart__state cart__state--empty">
+    <p>Your cart is feeling a little empty.</p>
+    <p>Add something delicious from the menu to get started.</p>
+  </div>
+
+  <div *ngIf="hasItems()" class="cart__content">
+    <ul class="cart-items">
+      <li
+        *ngFor="let cartItem of cartService.items; trackBy: trackByItemId"
+        class="cart-item"
+      >
+        <div class="cart-item__info">
+          <h2>{{ cartItem.item.name }}</h2>
+          <p>{{ cartItem.item.description }}</p>
+          <span class="cart-item__price-each">
+            {{ cartItem.item.price | currency:'USD':'symbol-narrow' }} each
+          </span>
+        </div>
+
+        <div class="cart-item__actions">
+          <label class="cart-item__quantity">
+            <span>Qty</span>
+            <input
+              type="number"
+              min="0"
+              [value]="cartItem.quantity"
+              (change)="onQuantityChange(cartItem, $any($event.target).value)"
+            />
+          </label>
+          <span class="cart-item__subtotal">
+            {{ cartItem.item.price * cartItem.quantity | currency:'USD':'symbol-narrow' }}
+          </span>
+          <button
+            type="button"
+            class="cart-item__remove"
+            (click)="remove(cartItem)"
+          >
+            Remove
+          </button>
+        </div>
+      </li>
+    </ul>
+
+    <footer class="cart__summary">
+      <div class="cart__total">
+        <span>Total</span>
+        <strong>{{ getTotal() | currency:'USD':'symbol-narrow' }}</strong>
+      </div>
+      <a routerLink="/checkout" class="cart__checkout">
+        Go to checkout
+      </a>
+    </footer>
+  </div>
+</section>
+
+

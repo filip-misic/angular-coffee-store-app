@@ -1,0 +1,51 @@
+:host {
+  display: block;
+}
+
+.home {
+  padding: clamp(2rem, 5vw, 4rem);
+  max-width: 960px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.home__hero {
+  padding: 3rem 2rem;
+  background: linear-gradient(135deg, #fffdf9 0%, #f5f0e8 100%);
+  border-radius: 16px;
+  box-shadow: 0 20px 45px rgba(15, 10, 5, 0.08);
+}
+
+.home__title {
+  margin: 0 0 1rem;
+  font-size: clamp(2rem, 5vw, 3rem);
+  color: #412e21;
+}
+
+.home__subtitle {
+  margin: 0 0 1.5rem;
+  font-size: 1.25rem;
+  color: #7c4a21;
+  font-weight: 600;
+}
+
+.home__description {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #665447;
+  line-height: 1.6;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (max-width: 640px) {
+  .home {
+    padding: 1rem;
+  }
+
+  .home__hero {
+    padding: 2rem 1rem;
+  }
+}
+

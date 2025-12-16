@@ -1,0 +1,11 @@
+[
+  {
+    "id": "example_user_id",
+    "name": "Example User",
+    "email": "user@example.com",
+    "passwordHash": "$2b$10$exampleHashHere",
+    "token": "token_example",
+    "createdAt": "2025-01-01T00:00:00.000Z"
+  }
+]
+

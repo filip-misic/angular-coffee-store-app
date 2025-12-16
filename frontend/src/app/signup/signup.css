@@ -1,0 +1,132 @@
+:host {
+  display: block;
+}
+
+.signup {
+  padding: clamp(1.5rem, 3vw, 3rem);
+  max-width: 480px;
+  margin: 0 auto;
+  color: #1f1f1f;
+  background-color: #fffdf9;
+  border-radius: 16px;
+  box-shadow: 0 20px 45px rgba(15, 10, 5, 0.08);
+  margin-top: 2rem;
+}
+
+.signup__header {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.signup__eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 0.7rem;
+  color: #a5826c;
+  margin: 0 0 0.25rem;
+}
+
+.signup__header h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  color: #412e21;
+}
+
+.signup__error {
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  border-radius: 8px;
+  background-color: #fff3f3;
+  border: 1px solid rgba(210, 70, 70, 0.3);
+  color: #8c1c1c;
+}
+
+.signup__error p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.signup__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.signup__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.signup__field label {
+  font-weight: 600;
+  color: #412e21;
+  font-size: 0.9rem;
+}
+
+.signup__field input {
+  padding: 0.7rem;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  font-size: 1rem;
+  transition: border-color 0.2s ease;
+}
+
+.signup__field input:focus {
+  outline: none;
+  border-color: #7c4a21;
+}
+
+.signup__field-error {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #8c1c1c;
+}
+
+.signup__submit {
+  margin-top: 0.5rem;
+  border: none;
+  border-radius: 999px;
+  padding: 0.8rem 1.8rem;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  background: linear-gradient(120deg, #7c4a21, #c17f3b);
+  color: #fff;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.signup__submit:hover:not(:disabled) {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.signup__submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.signup__footer {
+  margin-top: 1.5rem;
+  text-align: center;
+  color: #665447;
+  font-size: 0.9rem;
+}
+
+.signup__footer a {
+  color: #7c4a21;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.signup__footer a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .signup {
+    padding: 1.5rem;
+    margin-top: 1rem;
+  }
+}
+

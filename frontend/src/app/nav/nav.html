@@ -1,0 +1,44 @@
+<nav class="nav">
+  <div class="nav__container">
+    <a routerLink="/" class="nav__logo">Beans & Brews</a>
+    <div class="nav__right">
+      <ul class="nav__links">
+        <li>
+          <a
+            routerLink="/"
+            routerLinkActive="nav__link--active"
+            [routerLinkActiveOptions]="{ exact: true }"
+          >
+            Home
+          </a>
+        </li>
+        <li>
+          <a routerLink="/menu" routerLinkActive="nav__link--active">Menu</a>
+        </li>
+        <li>
+          <a routerLink="/locations" routerLinkActive="nav__link--active"
+            >Locations</a
+          >
+        </li>
+      </ul>
+      <div class="nav__actions">
+        <a routerLink="/cart" class="nav__cart" aria-label="View cart">
+          <span class="nav__cart-icon" aria-hidden="true">🛒</span>
+          <span class="nav__cart-count" *ngIf="cartCount > 0">
+            {{ cartCount }}
+          </span>
+        </a>
+        <div *ngIf="authService.isAuthenticated" class="nav__user">
+          <span class="nav__user-name">{{ authService.currentUser?.name }}</span>
+          <button type="button" class="nav__logout" (click)="logout()">
+            Sign out
+          </button>
+        </div>
+        <a *ngIf="!authService.isAuthenticated" routerLink="/login" class="nav__signin">
+          Sign in
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+

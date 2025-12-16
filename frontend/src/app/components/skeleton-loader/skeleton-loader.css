@@ -1,0 +1,73 @@
+.skeleton {
+  width: 100%;
+}
+
+.skeleton__item {
+  margin-bottom: 1rem;
+}
+
+.skeleton__line {
+  height: 1rem;
+  background: linear-gradient(
+    90deg,
+    rgba(65, 46, 33, 0.1) 0%,
+    rgba(65, 46, 33, 0.15) 50%,
+    rgba(65, 46, 33, 0.1) 100%
+  );
+  background-size: 200% 100%;
+  border-radius: 4px;
+  animation: shimmer 1.5s ease-in-out infinite;
+  margin-bottom: 0.5rem;
+}
+
+.skeleton__line--short {
+  width: 40%;
+}
+
+.skeleton__line--medium {
+  width: 70%;
+}
+
+.skeleton__line--long {
+  width: 100%;
+}
+
+.skeleton__line--title {
+  width: 60%;
+  height: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.skeleton__card {
+  padding: 1rem;
+  border-radius: 12px;
+  background-color: #fffdfa;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.skeleton__list-item {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton--text .skeleton__item:last-child {
+  margin-bottom: 0;
+}
+
+.skeleton--card .skeleton__item {
+  margin-bottom: 1.5rem;
+}
+
+.skeleton--list .skeleton__item:last-child .skeleton__list-item {
+  border-bottom: none;
+}
+

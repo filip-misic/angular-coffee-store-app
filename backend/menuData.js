@@ -83,6 +83,29 @@ const menuData = {
       "price": 6.00,
       "category": "quickOptions"
     }
+  ],
+  "locations": [
+    {
+      "id": 1,
+      "name": "Main Location",
+      "address": "123 Main St, Anytown, USA",
+      "phone": "555-1234",
+      "email": "info@mainlocation.com"
+    },
+    {
+      "id": 2,
+      "name": "Secondary Location",
+      "address": "456 Second St, Anytown, USA",
+      "phone": "555-5678",
+      "email": "info@secondarylocation.com"
+    },
+    {
+      "id": 3,
+      "name": "Third Location",
+      "address": "789 Third St, Anytown, USA",
+      "phone": "555-9101",
+      "email": "info@thirdlocation.com"
+    }
   ]
 };
 

@@ -1,0 +1,82 @@
+<section class="admin-orders">
+  <header class="admin-orders__header">
+    <div>
+      <p class="admin-orders__eyebrow">Back office</p>
+      <h1>Orders overview</h1>
+    </div>
+    <button
+      type="button"
+      class="admin-orders__refresh"
+      (click)="retry()"
+      [disabled]="isLoading"
+    >
+      {{ isLoading ? 'Refreshing…' : 'Refresh' }}
+    </button>
+  </header>
+
+  <div *ngIf="isLoading" class="admin-orders__loading">
+    <app-skeleton-loader type="card" [count]="3"></app-skeleton-loader>
+  </div>
+
+  <div *ngIf="!isLoading && error" class="admin-orders__state admin-orders__state--error">
+    <p>{{ error }}</p>
+  </div>
+
+  <div *ngIf="!isLoading && !error && orders.length === 0" class="admin-orders__state">
+    <p>No orders have been placed yet.</p>
+  </div>
+
+  <div *ngIf="!isLoading && !error && orders.length > 0" class="admin-orders__grid">
+    <article *ngFor="let order of orders" class="order-card">
+      <header class="order-card__header">
+        <div>
+          <h2>Order #{{ order.id }}</h2>
+          <p class="order-card__customer">
+            {{ order.customer.name }} · {{ order.customer.email }}
+          </p>
+        </div>
+        <div class="order-card__meta">
+          <span class="order-card__total">
+            {{ order.total | currency:'USD':'symbol-narrow' }}
+          </span>
+          <span class="order-card__timestamp">
+            {{ order.createdAt | date:'short' }}
+          </span>
+          <button
+            type="button"
+            class="order-card__finish"
+            (click)="markFinished(order)"
+          >
+            Mark finished
+          </button>
+        </div>
+      </header>
+
+      <section class="order-card__body">
+        <h3>Items</h3>
+        <ul class="order-card__items">
+          <li *ngFor="let item of order.items">
+            <div class="order-card__item-main">
+              <span>{{ item.name }}</span>
+              <span class="order-card__item-qty">x{{ item.quantity }}</span>
+            </div>
+            <span class="order-card__item-price">
+              {{ item.price * item.quantity | currency:'USD':'symbol-narrow' }}
+            </span>
+          </li>
+        </ul>
+
+        <div *ngIf="order.customer.pickupTime || order.customer.notes" class="order-card__extras">
+          <p *ngIf="order.customer.pickupTime">
+            <strong>Pickup time:</strong> {{ order.customer.pickupTime }}
+          </p>
+          <p *ngIf="order.customer.notes">
+            <strong>Notes:</strong> {{ order.customer.notes }}
+          </p>
+        </div>
+      </section>
+    </article>
+  </div>
+</section>
+
+

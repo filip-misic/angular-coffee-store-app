@@ -1,0 +1,52 @@
+<section class="login">
+  <header class="login__header">
+    <div>
+      <p class="login__eyebrow">Welcome back</p>
+      <h1>Sign In</h1>
+    </div>
+  </header>
+
+  <div *ngIf="error" class="login__error">
+    <p>{{ error }}</p>
+  </div>
+
+  <form class="login__form" (ngSubmit)="submit()" novalidate>
+    <div class="login__field">
+      <label for="email">Email</label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        [(ngModel)]="form.email"
+        required
+        placeholder="your.email@example.com"
+      />
+    </div>
+
+    <div class="login__field">
+      <label for="password">Password</label>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        [(ngModel)]="form.password"
+        required
+        placeholder="Enter your password"
+      />
+    </div>
+
+    <button
+      type="submit"
+      class="login__submit"
+      [disabled]="!isValid || isLoading"
+    >
+      {{ isLoading ? 'Signing in…' : 'Sign In' }}
+    </button>
+  </form>
+
+  <p class="login__footer">
+    Don't have an account?
+    <a routerLink="/signup">Sign up</a>
+  </p>
+</section>
+

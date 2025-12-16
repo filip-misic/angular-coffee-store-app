@@ -1,0 +1,111 @@
+<section class="checkout">
+  <header class="checkout__header">
+    <div>
+      <p class="checkout__eyebrow">Final step</p>
+      <h1>Checkout</h1>
+    </div>
+  </header>
+
+  <div *ngIf="cartService.items.length === 0 && !submitted" class="checkout__state">
+    <p>Your cart is empty.</p>
+    <p><a routerLink="/menu">Browse the menu</a> to add some drinks.</p>
+  </div>
+
+  <div *ngIf="error && !submitted" class="checkout__state">
+    <p>{{ error }}</p>
+  </div>
+
+  <div *ngIf="submitted" class="checkout__state checkout__state--success">
+    <h2>Order confirmed ✅</h2>
+    <p>Thanks, {{ form.name }}! We’ve received your order.</p>
+    <p>
+      Your total was
+      <strong>{{ totalSnapshot | currency:'USD':'symbol-narrow' }}</strong>.
+    </p>
+    <p>We’ll have your drinks ready around <strong>{{ form.pickupTime }}</strong>.</p>
+    <p class="checkout__state-link">
+      <a routerLink="/">Back to home</a>
+    </p>
+  </div>
+
+  <div *ngIf="cartService.items.length > 0 && !submitted" class="checkout__layout">
+    <form
+      class="checkout__form"
+      (ngSubmit)="submit()"
+      #formRef="ngForm"
+      novalidate
+    >
+      <div class="checkout__field">
+        <label for="name">Name</label>
+        <input
+          id="name"
+          name="name"
+          type="text"
+          [(ngModel)]="form.name"
+          required
+        />
+      </div>
+
+      <div class="checkout__field">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          [(ngModel)]="form.email"
+          required
+        />
+      </div>
+
+      <div class="checkout__field">
+        <label for="pickupTime">Pickup time</label>
+        <input
+          id="pickupTime"
+          name="pickupTime"
+          type="time"
+          [(ngModel)]="form.pickupTime"
+          required
+        />
+      </div>
+
+      <div class="checkout__field">
+        <label for="notes">Notes (optional)</label>
+        <textarea
+          id="notes"
+          name="notes"
+          rows="3"
+          [(ngModel)]="form.notes"
+        ></textarea>
+      </div>
+
+      <button
+        type="submit"
+        class="checkout__submit"
+        [disabled]="!isValid || isSubmitting"
+      >
+        {{ isSubmitting ? 'Placing order…' : 'Place order' }}
+      </button>
+    </form>
+
+    <aside class="checkout__summary">
+      <h2>Order summary</h2>
+      <ul class="checkout__items">
+        <li *ngFor="let cartItem of cartService.items">
+          <div class="checkout__item-main">
+            <span>{{ cartItem.item.name }}</span>
+            <span>x{{ cartItem.quantity }}</span>
+          </div>
+          <span class="checkout__item-price">
+            {{ cartItem.item.price * cartItem.quantity | currency:'USD':'symbol-narrow' }}
+          </span>
+        </li>
+      </ul>
+      <div class="checkout__total">
+        <span>Total</span>
+        <strong>{{ cartService.getTotal() | currency:'USD':'symbol-narrow' }}</strong>
+      </div>
+    </aside>
+  </div>
+</section>
+
+

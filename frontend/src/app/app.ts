@@ -1,23 +1,12 @@
 import { Component } from '@angular/core';
-import { ApiService } from './services/api';
+import { RouterOutlet} from '@angular/router';
+import { NavComponent } from './nav/nav';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  templateUrl: './app.html',
+  imports: [RouterOutlet, NavComponent],
+  templateUrl: './app.html'
 })
 export class App {
-  serverMessage = 'Loading...';
-
-  constructor(private apiService: ApiService) {
-    this.apiService.testConnection().subscribe({
-      next: (response) => {
-        this.serverMessage = response.message;
-      },
-      error: (error) => {
-        this.serverMessage = 'Backend connection failed!';
-        console.error(error);
-      }
-    });
-  }
 }

@@ -12,6 +12,10 @@ backend/dist/
 .env
 .env.local
 
+# Data files (contain sensitive user and order data)
+backend/users.json
+backend/orders.json
+
 # IDE files
 .vscode/
 .idea/
