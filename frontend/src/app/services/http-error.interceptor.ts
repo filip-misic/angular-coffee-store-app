@@ -7,7 +7,7 @@ import {
   HttpErrorResponse,
 } from '@angular/common/http';
 import { Observable, throwError, timer } from 'rxjs';
-import { catchError, retryWhen, mergeMap } from 'rxjs/operators';
+import { catchError, retry} from 'rxjs/operators';
 
 @Injectable()
 export class HttpErrorInterceptor implements HttpInterceptor {
@@ -16,23 +16,21 @@ export class HttpErrorInterceptor implements HttpInterceptor {
     next: HttpHandler
   ): Observable<HttpEvent<unknown>> {
     return next.handle(request).pipe(
-      retryWhen((errors) =>
-        errors.pipe(
-          mergeMap((error, index) => {
-            const retryAttempt = index + 1;
-            // Only retry on network errors (status 0) or 5xx errors, max 2 retries
-            if (
-              retryAttempt <= 2 &&
-              (error.status === 0 ||
-                (error.status >= 500 && error.status < 600))
-            ) {
-              // Exponential backoff: 1s, 2s
-              return timer(1000 * retryAttempt);
-            }
-            return throwError(() => error);
-          })
-        )
-      ),
+      retry({
+        count: 2,
+        delay: (error: HttpErrorResponse, retryCount: number) => {
+          const isGet = request.method === 'GET';
+
+          const isTemporaryError = 
+          error.status === 0 ||
+          (error.status >= 500 && error.status < 600);
+
+          if (isGet && isTemporaryError) {
+            return timer(1000 *retryCount);
+          }
+          return throwError(() => error);
+        },
+      }),
       catchError((error: HttpErrorResponse) => {
         let errorMessage = 'An unknown error occurred';
 

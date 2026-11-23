@@ -3,6 +3,7 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
 
 // Create our Express application
 const app = express();
@@ -12,6 +13,13 @@ const port = process.env.PORT || 3000;
 
 // Import menu data
 const menuData = require('./menuData.js');
+
+const products = [
+  ...menuData.espressos,
+  ...menuData.milkBased,
+  ...menuData.singleOrigin,
+  ...menuData.quickOptions,
+];
 
 // Path to orders file
 const ordersFilePath = path.join(__dirname, 'orders.json');
@@ -83,8 +91,25 @@ function requireAuth(req, res, next) {
   if (!user) {
     return res.status(401).json({ error: 'Invalid or expired token. Please sign in again.' });
   }
+  if (
+    !Number.isFinite(user.tokenExpiresAt) ||
+    Date.now() >= user.tokenExpiresAt
+  ) {
+    return res.status(401).json({
+      error: 'Session expired. Please sign in again.',
+    });
+  }
 
   req.user = user;
+  next();
+}
+
+function requireAdmin(req, res, next) {
+  if (req.user?.role !== 'admin') {
+    return res.status(403).json({
+      error: 'Admin access required' 
+    });
+  }
   next();
 }
 
@@ -132,8 +157,7 @@ app.post('/api/auth/signup', async (req, res) => {
     // Hash password
     const passwordHash = await bcrypt.hash(password, 10);
 
-    // Generate simple token (in production, use JWT)
-    const token = `token_${Date.now()}_${Math.random().toString(36).substring(7)}`;
+    const token = crypto.randomBytes(32).toString('hex');
 
     const newUser = {
       id: Date.now().toString(),
@@ -141,6 +165,8 @@ app.post('/api/auth/signup', async (req, res) => {
       email: email.toLowerCase(),
       passwordHash,
       token,
+      tokenExpiresAt: Date.now() + 60 * 60 * 1000, // Token expires in 1 hour
+      role: 'customer',
       createdAt: new Date().toISOString(),
     };
 
@@ -184,8 +210,9 @@ app.post('/api/auth/login', async (req, res) => {
     }
 
     // Generate new token
-    const token = `token_${Date.now()}_${Math.random().toString(36).substring(7)}`;
+    const token = crypto.randomBytes(32).toString('hex');
     user.token = token;
+    user.tokenExpiresAt = Date.now() + 60 * 60 * 1000;
     writeUsers(users);
 
     res.json({
@@ -204,23 +231,81 @@ app.post('/api/auth/login', async (req, res) => {
 
 // Orders API endpoint - now requires authentication
 app.post('/api/orders', requireAuth, (req, res) => {
-  const { items, total, customer } = req.body || {};
+  const { items, customer } = req.body || {};
 
   // Basic validation
   if (!Array.isArray(items) || items.length === 0) {
     return res.status(400).json({ error: 'Order must include at least one item.' });
   }
 
-  if (!customer || !customer.name || !customer.email) {
-    return res.status(400).json({ error: 'Missing required customer details.' });
+  if ( 
+    !customer ||
+    typeof customer.name !== 'string' ||
+    customer.name.trim().length === 0 ||
+    typeof customer.email !== 'string' ||
+    customer.email.trim().length === 0
+  ) {
+    return res.status(400).json({
+      error: 'Customer name and email are required.',
+    });
   }
 
-  const safeTotal = typeof total === 'number' && !Number.isNaN(total) ? total : 0;
+  const email = customer.email.trim();
+
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // email validation regex
+
+if (!emailRegex.test(email)) {
+  return res.status(400).json({
+    error: 'Please enter a valid email address.',
+  });
+}
+
+if (customer.notes !== undefined && 
+  (
+    typeof customer.notes !== 'string' ||
+    customer.notes.length > 500
+  )
+) {
+  return res.status(400).json({
+    error: 'Notes must be a string and cannot exceed 500 characters.',
+  });
+}
+
+  const verifiedItems = [];
+
+for (const item of items) {
+  const product = products.find((product) => product.id === item?.id);
+
+  if (!product) {
+    return res.status(400).json({
+      error: 'Product not found.',
+    });
+  }
+
+  if (!Number.isInteger(item.quantity) || item.quantity < 1) {
+    return res.status(400).json({
+      error: 'Quantity must be a positive whole number.',
+    });
+  }
+
+  verifiedItems.push({
+    id: product.id,
+    name: product.name,
+    price: product.price,
+    quantity: item.quantity,
+  });
+}
+  let totalCents = 0;
+  for (const item of verifiedItems) {
+    totalCents += Math.round(item.price * 100) * item.quantity; // ovaj deo koda je da se izbegne problem sa centima.
+  }
+
+  const safeTotal = totalCents / 100;
 
   const orders = readOrders();
   const newOrder = {
     id: Date.now().toString(),
-    items,
+    items: verifiedItems,
     total: safeTotal,
     customer,
     createdAt: new Date().toISOString(),
@@ -237,7 +322,7 @@ app.post('/api/orders', requireAuth, (req, res) => {
 });
 
 // Get all orders (admin)
-app.get('/api/orders', (req, res) => {
+app.get('/api/orders', requireAuth, requireAdmin, (req, res) => {
   const orders = readOrders();
 
   // Show only non-completed orders by default
@@ -252,7 +337,7 @@ app.get('/api/orders', (req, res) => {
 });
 
 // Mark order as completed
-app.patch('/api/orders/:id/complete', (req, res) => {
+app.patch('/api/orders/:id/complete', requireAuth, requireAdmin, (req, res) => {
   const { id } = req.params;
   const orders = readOrders();
   const index = orders.findIndex((order) => order.id === id);

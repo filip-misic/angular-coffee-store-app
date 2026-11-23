@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { SkeletonLoaderComponent } from '../components/skeleton-loader/skeleton-loader';
+import { AuthService } from '../services/auth';
 
 interface OrderItem {
   id: number;
@@ -39,27 +40,31 @@ export class AdminOrdersComponent implements OnInit {
 
   private readonly apiUrl = `${environment.apiUrl}/orders`;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient,
+     private authService: AuthService) {}
 
   ngOnInit(): void {
     this.loadOrders();
   }
 
-  loadOrders(): void {
-    this.isLoading = true;
-    this.error = '';
+loadOrders(): void {
+  this.isLoading = true;
+  this.error = '';
 
-    this.http.get<Order[]>(this.apiUrl).subscribe({
-      next: (orders) => {
-        this.orders = orders;
-        this.isLoading = false;
-      },
-      error: (err: any) => {
-        this.error = err?.userMessage || 'Failed to load orders. Please try again.';
-        this.isLoading = false;
-      },
-    });
-  }
+  this.http.get<Order[]>(this.apiUrl, {
+    headers: this.authService.getAuthHeaders(),
+  }).subscribe({
+    next: (orders) => {
+      this.orders = orders;
+      this.isLoading = false;
+    },
+    error: (err: any) => {
+      this.error =
+        err?.userMessage || 'Failed to load orders. Please try again.';
+      this.isLoading = false;
+    },
+  });
+}
 
   retry(): void {
     if (!this.isLoading) {
@@ -74,7 +79,9 @@ export class AdminOrdersComponent implements OnInit {
 
     const url = `${this.apiUrl}/${order.id}/complete`;
 
-    this.http.patch<{ success: boolean }>(url, {}).subscribe({
+    this.http.patch<{ success: boolean }>(url, {}, {
+      headers: this.authService.getAuthHeaders(),
+      }).subscribe({
       next: () => {
         this.orders = this.orders.filter((o) => o.id !== order.id);
       },
