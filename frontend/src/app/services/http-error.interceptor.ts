@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Injector } from '@angular/core';
 import {
   HttpRequest,
   HttpHandler,
@@ -7,10 +7,18 @@ import {
   HttpErrorResponse,
 } from '@angular/common/http';
 import { Observable, throwError, timer } from 'rxjs';
-import { catchError, retry} from 'rxjs/operators';
+import { catchError, retry } from 'rxjs/operators';
+import { Router } from '@angular/router';
+import { AuthService } from './auth';
+import { environment } from '../../environments/environment';
 
 @Injectable()
 export class HttpErrorInterceptor implements HttpInterceptor {
+  constructor(
+    private injector: Injector,
+    private router: Router
+  ) {}
+
   intercept(
     request: HttpRequest<unknown>,
     next: HttpHandler
@@ -32,6 +40,30 @@ export class HttpErrorInterceptor implements HttpInterceptor {
         },
       }),
       catchError((error: HttpErrorResponse) => {
+        const requestUrl = request.url.split('?')[0];
+        const isApiRequest = requestUrl.startsWith(environment.apiUrl + '/');
+        const isAuthRequest = ['login', 'signup', 'logout'].some(
+          (action) => requestUrl === environment.apiUrl + '/auth/' + action
+        );
+
+        if (error.status === 401 && isApiRequest && !isAuthRequest) {
+          // Resolve lazily: AuthService itself depends on HttpClient.
+          const authService = this.injector.get(AuthService);
+          const currentToken = authService.token;
+
+          // A late response for an old token must not clear a newer login.
+          if (
+            currentToken &&
+            request.headers.get('Authorization') === 'Bearer ' + currentToken
+          ) {
+            authService.clearAuth();
+            void this.router.navigate(['/login'], {
+              queryParams: { sessionExpired: 'true' },
+              replaceUrl: true,
+            });
+          }
+        }
+
         let errorMessage = 'An unknown error occurred';
 
         if (error.error instanceof ErrorEvent) {

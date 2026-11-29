@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { BehaviorSubject, Observable, catchError, of, tap, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 export interface User {
@@ -60,7 +60,31 @@ export class AuthService {
     this.userSubject.next(user);
   }
 
-  logout(): void {
+  logout(): Observable<{ success: boolean }> {
+    if (!this.token) {
+      this.clearAuth();
+      return of({ success: true });
+    }
+
+    return this.http.post<{ success: boolean }>(
+      this.apiUrl + '/logout',
+      {},
+      { headers: this.getAuthHeaders() }
+    ).pipe(
+      tap(() => this.clearAuth()),
+      catchError((error: HttpErrorResponse) => {
+        // An invalid or expired token no longer grants access.
+        if (error.status === 401) {
+          this.clearAuth();
+          return of({ success: true });
+        }
+
+        return throwError(() => error);
+      })
+    );
+  }
+
+  clearAuth(): void {
     localStorage.removeItem(this.tokenKey);
     localStorage.removeItem(this.userKey);
     this.userSubject.next(null);

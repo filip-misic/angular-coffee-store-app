@@ -30,10 +30,16 @@
         </a>
         <div *ngIf="authService.isAuthenticated" class="nav__user">
           <span class="nav__user-name">{{ authService.currentUser?.name }}</span>
-          <button type="button" class="nav__logout" (click)="logout()">
-            Sign out
+          <button
+            type="button"
+            class="nav__logout"
+            (click)="logout()"
+            [disabled]="isSigningOut"
+          >
+            {{ isSigningOut ? 'Signing out...' : 'Sign out' }}
           </button>
         </div>
+        <span *ngIf="logoutError" role="alert">{{ logoutError }}</span>
         <a *ngIf="!authService.isAuthenticated" routerLink="/login" class="nav__signin">
           Sign in
         </a>

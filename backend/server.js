@@ -118,9 +118,14 @@ app.get('/api/test', (req, res) => {
   res.json({ message: 'Hello from the Beans & Brews backend server!' });
 });
 
-// Menu API endpoint
+// Menu API endpoint - only product categories belong in the shopping menu
 app.get('/api/menu', (req, res) => {
-  res.json(menuData);
+  res.json({
+    espressos: menuData.espressos,
+    milkBased: menuData.milkBased,
+    singleOrigin: menuData.singleOrigin,
+    quickOptions: menuData.quickOptions,
+  });
 });
 
 app.get('/api/locations', (req, res) => {
@@ -229,6 +234,27 @@ app.post('/api/auth/login', async (req, res) => {
   }
 });
 
+// Sign out and revoke the current token
+app.post('/api/auth/logout', requireAuth, (req, res) => {
+  try {
+    const users = readUsers();
+    const user = users.find((u) => u.token === req.user.token);
+
+    if (!user) {
+      return res.status(401).json({ error: 'Invalid token.' });
+    }
+
+    delete user.token;
+    delete user.tokenExpiresAt;
+    writeUsers(users);
+
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Logout error:', err);
+    res.status(500).json({ error: 'Failed to sign out. Please try again.' });
+  }
+});
+
 // Orders API endpoint - now requires authentication
 app.post('/api/orders', requireAuth, (req, res) => {
   const { items, customer } = req.body || {};
@@ -247,6 +273,18 @@ app.post('/api/orders', requireAuth, (req, res) => {
   ) {
     return res.status(400).json({
       error: 'Customer name and email are required.',
+    });
+  }
+
+  if (customer.name.length > 100) {
+    return res.status(400).json({
+      error: 'Customer name must not exceed 100 characters.',
+    });
+  }
+
+  if (customer.email.length > 254) {
+    return res.status(400).json({
+      error: 'Customer email must not exceed 254 characters.',
     });
   }
 

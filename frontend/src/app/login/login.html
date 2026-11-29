@@ -6,6 +6,10 @@
     </div>
   </header>
 
+  <div *ngIf="sessionExpired" class="login__error" role="status">
+    <p>Your session is no longer valid. Please sign in again.</p>
+  </div>
+
   <div *ngIf="error" class="login__error">
     <p>{{ error }}</p>
   </div>

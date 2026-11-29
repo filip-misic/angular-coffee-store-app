@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { CartService } from '../services/cart';
 import { AuthService } from '../services/auth';
 
@@ -12,9 +12,13 @@ import { AuthService } from '../services/auth';
   styleUrls: ['./nav.css']
 })
 export class NavComponent {
+  isSigningOut = false;
+  logoutError = '';
+
   constructor(
     private cartService: CartService,
-    public authService: AuthService
+    public authService: AuthService,
+    private router: Router
   ) {}
 
   get cartCount(): number {
@@ -22,7 +26,24 @@ export class NavComponent {
   }
 
   logout(): void {
-    this.authService.logout();
+    if (this.isSigningOut) {
+      return;
+    }
+
+    this.isSigningOut = true;
+    this.logoutError = '';
+
+    this.authService.logout().subscribe({
+      next: () => {
+        this.isSigningOut = false;
+        void this.router.navigate(['/']);
+      },
+      error: (error: { userMessage?: string }) => {
+        this.isSigningOut = false;
+        this.logoutError =
+          error.userMessage || 'Unable to sign out. Please try again.';
+      },
+    });
   }
 }
 
